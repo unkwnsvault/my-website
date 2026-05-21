@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ZeroListenersClub™</title>
+    <meta name="description" content="A music collective that breaks the 4th wall and builds prodigies." />
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Metal+Mania&family=Major+Mono+Display&family=Special+Elite&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    />
+
+    <!-- Font Awesome for Icons -->
+    <link
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Metal+Mania&family=Major+Mono+Display&family=Special+Elite&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    />
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ["Orbitron", "sans-serif"],
+                        mono: ['"Share Tech Mono"', "monospace"],
+                        jp: ['"Noto Sans JP"', "sans-serif"],
+                    },
+                    colors: {
+                        void: "#000000",
+                        pure: "#FFFFFF",
+                        glass: "rgba(255, 255, 255, 0.08)",
+                        "glass-dark": "rgba(0, 0, 0, 0.8)",
+                    },
+                    animation: {
+                        glitch: "glitch 1s linear infinite",
+                        scan: "scan 8s linear infinite",
+                        float: "float 6s ease-in-out infinite",
+                        "pulse-fast": "pulse 0.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+                        grain: "grain 8s steps(10) infinite",
+                    },
+                    keyframes: {
+                        glitch: {
+                            "2%, 64%": { transform: "translate(2px,0) skew(0deg)" },
+                            "4%, 60%": { transform: "translate(-2px,0) skew(0deg)" },
+                            "62%": { transform: "translate(0,0) skew(5deg)" },
+                        },
+                        scan: {
+                            "0%": { backgroundPosition: "0 -100vh" },
+                            "100%": { backgroundPosition: "0 100vh" },
+                        },
+                        float: {
+                            "0%, 100%": { transform: "translateY(0)" },
+                            "50%": { transform: "translateY(-20px)" },
+                        },
+                        grain: {
+                            "0%, 100%": { transform: "translate(0, 0)" },
+                            "10%": { transform: "translate(-5%, -10%)" },
+                            "20%": { transform: "translate(-15%, 5%)" },
+                            "30%": { transform: "translate(7%, -25%)" },
+                            "40%": { transform: "translate(-5%, 25%)" },
+                            "50%": { transform: "translate(-15%, 10%)" },
+                            "60%": { transform: "translate(15%, 0%)" },
+                            "70%": { transform: "translate(0%, 15%)" },
+                            "80%": { transform: "translate(3%, 35%)" },
+                            "90%": { transform: "translate(-10%, 10%)" },
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        /* Remove negative space and padding between sections & add fade-in/out */
+        section {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            margin: 0 !important;
+            min-height: 100vh;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            scroll-margin-top: 0;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Global Texture */
+        body {
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+
+        #cursor.hovered {
+            transform: scale(2);
+            background: #fff;
+        }
+
+        /* Grain Overlay */
+        .grain-overlay {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            width: 200%;
+            height: 200%;
+            background: transparent
+                url("data:image/svg+xml,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='noiseFilter'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23noiseFilter)' opacity='0.15'/></svg>");
+            animation: grain 8s steps(10) infinite;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.4;
+        }
+
+        /* Scanlines */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0),
+                rgba(255, 255, 255, 0) 50%,
+                rgba(0, 0, 0, 0.2) 50%,
+                rgba(0, 0, 0, 0.2)
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Liquid Glass Effect */
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .liquid-glass::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(
+                circle at 50% 50%,
+                rgba(255, 255, 255, 0.1) 0%,
+                transparent 60%
+            );
+            pointer-events: none;
+        }
+
+        .liquid-glass-dark {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.05), 0 0 0 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Persona 5 Style Sharp Elements */
+        .sharp-box {
+            clip-path: polygon(
+                0 0,
+                calc(100% - 20px) 0,
+                100% 20px,
+                100% 100%,
+                20px 100%,
+                0 calc(100% - 20px)
+            );
+        }
+
+        .sharp-box-reverse {
+            clip-path: polygon(
+                20px 0,
+                100% 0,
+                100% calc(100% - 20px),
+                calc(100% - 20px) 100%,
+                0 100%,
+                0 20px
+            );
+        }
+
+        .diamond {
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+
+        /* Text Effects */
+        .text-outline {
+            -webkit-text-stroke: 1px #fff;
+            color: transparent;
+        }
+
+        .text-outline-thick {
+            -webkit-text-stroke: 2px #fff;
+            color: transparent;
+        }
+
+        .glitch-text {
+            position: relative;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 #fff;
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim 3s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 #fff;
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim 2s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% {
+                clip: rect(14px, 9999px, 76px, 0);
+            }
+            20% {
+                clip: rect(89px, 9999px, 21px, 0);
+            }
+            40% {
+                clip: rect(12px, 9999px, 93px, 0);
+            }
+            60% {
+                clip: rect(67px, 9999px, 34px, 0);
+            }
+            80% {
+                clip: rect(45px, 9999px, 78px, 0);
+            }
+            100% {
+                clip: rect(23px, 9999px, 56px, 0);
+            }
+        }
+
+        /* Selection Arrow for Nav */
+        .nav-selector {
+            position: absolute;
+            left: -30px;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .nav-item:hover .nav-selector {
+            opacity: 1;
+            left: -20px;
+        }
+
+        /* Stats Bar */
+        .stat-bar {
+            height: 4px;
+            background: #333;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: #fff;
+            position: relative;
+        }
+
+        .stat-fill::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 20px;
+            background: #fff;
+            box-shadow: 0 0 10px #fff, 0 0 20px #fff;
+        }
+
+        /* Social Button Hover Effects */
+        .social-btn {
+            transition: all 0.3s ease;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .social-btn:hover .social-icon {
+            transform: scale(1.1);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #fff;
+            border: 2px solid #000;
+        }
+
+        /* 4th Wall Elements */
+        .system-alert {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            transform: translateX(120%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .system-alert.show {
+            transform: translateX(0);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .grain-overlay {
+                opacity: 0.2;
+            }
+        }
+    </style>
+</head>
+<body class="bg-void text-pure font-display">
+
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+
+    <!-- Texture Overlays -->
+    <div class="grain-overlay"></div>
+    <div class="scanlines"></div>
+
+    <!-- 4th Wall System Alerts Container -->
+    <div id="system-alerts" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <nav
+        class="fixed left-0 top-0 h-full w-20 md:w-32 z-40 flex flex-col justify-center items-center border-r border-white/20 liquid-glass-dark"
+    >
+        <div id="nav-container" class="flex flex-col gap-8 w-full px-4">
+            <!-- Nav items injected by JS -->
+        </div>
+
+        <!-- Decorative Diamond -->
+        <div class="absolute bottom-10 w-8 h-8 bg-white diamond animate-pulse"></div>
+
+        <!-- 4th Wall Text -->
+        <div
+            class="absolute bottom-32 -rotate-90 whitespace-nowrap font-mono text-xs text-white/50 tracking-widest"
+        >
+            YOU ARE HERE →
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="ml-20 md:ml-32 relative">
+        <!-- Hero Section -->
+        <section
+            id="hero"
+            class="min-h-screen flex flex-col justify-center items-start px-8 md:px-16 relative overflow-hidden"
+        >
+            <!-- Background Geometric Elements -->
+            <div
+                class="absolute top-20 right-20 w-64 h-64 border border-white/20 rotate-45 animate-float"
+            ></div>
+            <div
+                class="absolute bottom-40 right-40 w-32 h-32 bg-white/5 diamond animate-float"
+                style="animation-delay: 2s;"
+            ></div>
+            <div
+                class="absolute top-1/2 right-1/4 w-4 h-4 bg-white diamond animate-pulse-fast"
+            ></div>
+
+            <!-- 4th Wall Corner Text -->
+            <div
+                class="absolute top-8 right-8 font-mono text-xs text-white/40 text-right"
+            >
+                <div>SYSTEM.STATUS: ONLINE</div>
+                <div>USER.VIEWING: DETECTED</div>
+                <div id="coordinates">X: 000 Y: 000</div>
+            </div>
+
+            <!-- Main Title -->
+            <div class="relative z-10 max-w-5xl">
+                <div
+                    class="font-mono text-sm mb-4 tracking-widest text-white/60 flex items-center gap-2"
+                >
+                    <span class="w-2 h-2 bg-white diamond inline-block"></span>
+                    WELCOME!
+                </div>
+
+                <h1
+                    class="text-6xl md:text-9xl font-black leading-none tracking-tighter mb-6 glitch-text"
+                    data-text="ZERO LISTENERS CLUB"
+                >
+                    ZERO LISTENERS<br />CLUB
+                </h1>
+
+                <div
+                    class="liquid-glass sharp-box p-6 md:p-8 max-w-2xl mt-8 transform hover:scale-105 transition-transform duration-300"
+                >
+                    <p class="font-mono text-lg md:text-xl leading-relaxed">
+                        <span class="text-white/60">&gt;&gt;</span> We are a collective of young prodigies inspiring to grow together.
+                        <br /><br />
+                        <span class="text-white/60">&gt;&gt;</span> You think you're just
+                        <span class="glitch-text" data-text="viewing">viewing</span> a website.
+                        <span class="block mt-2 text-white/40 text-sm"
+                            >// This website is the key to your future.</span
+                        >
+                    </p>
+                </div>
+            </div>
+
+            <!-- Scroll Indicator -->
+            <div
+                class="absolute bottom-10 left-8 md:left-16 font-mono text-xs tracking-widest flex items-center gap-4"
+            >
+                <div class="w-12 h-px bg-white/40"></div>
+                SCROLL TO INITIATE
+                <div class="w-12 h-px bg-white/40"></div>
+            </div>
+        </section>
+
+        <!-- Stats Section (Mission Focus) -->
+        <section
+            id="stats"
+            class="min-h-screen px-8 md:px-16 relative border-t border-white/10"
+        >
+            <div class="max-w-6xl mx-auto py-20">
+                <h2 class="text-4xl md:text-6xl font-black mb-4 text-outline-thick">
+                    OUR_MISSION
+                </h2>
+                <p class="font-mono text-white/60 mb-16 text-lg">
+                    What we strive for every day.
+                </p>
+
+                <div id="stats-container" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Stats injected by JS -->
+                </div>
+
+                <!-- 4th Wall Commentary -->
+                <div
+                    class="mt-16 p-6 border border-white/20 font-mono text-sm text-white/60 max-w-2xl"
+                >
+                    <span class="text-white">&gt; OBSERVATION:</span> You have been
+                    examining our mission for <span id="time-spent">0</span> seconds.
+                    <br />Interest level: <span class="text-white">Rising.</span>
+        </section>
+            <!-- Socials Section (Formerly Members) -->
+        <section
+            id="members"
+            class="min-h-screen px-8 md:px-16 relative border-t border-white/10 bg-white/5"
+        >
+            <div class="max-w-5xl mx-auto py-20">
+                <div class="flex justify-between items-end mb-16">
+                    <div>
+                        <h2
+                            class="text-4xl md:text-6xl font-black glitch-text mb-2"
+                            data-text="CONNECT"
+                        >
+                            CONNECT
+                        </h2>
+                        <p class="font-mono text-white/60">Find us across the digital void.</p>
+                    </div>
+                    <div
+                        class="font-mono text-xs text-white/40 text-right hidden md:block"
+                    >
+                        CLICK TO<br />REDIRECT
+                    </div>
+                </div>
+
+                <div id="socials-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <!-- Social buttons injected by JS -->
+        </section>
+
+        <!-- 4th Wall Break Section -->
+        <section
+            id="meta"
+            class="min-h-screen px-8 md:px-16 relative border-t border-white/10 flex items-center"
+        >
+            <div class="max-w-4xl mx-auto w-full py-20">
+                <div class="liquid-glass sharp-box-reverse p-8 md:p-16 relative">
+                    <div class="absolute -top-4 -left-4 w-8 h-8 bg-white diamond"></div>
+                    <div
+                        class="absolute -bottom-4 -right-4 w-8 h-8 border-2 border-white diamond"
+                    ></div>
+
+                    <h2 class="text-3xl md:text-5xl font-black mb-8">HEY. YES, YOU.</h2>
+
+                    <div class="space-y-4 font-mono text-lg md:text-xl">
+                        <p class="typewriter-text">&gt; This isn't just about music and placements.</p>
+                        <p class="typewriter-text">
+                            &gt; This is a
+                            <span class="text-outline font-bold">DIRECT COMMUNICATION</span>
+                            channel.
+                        </p>
+                        <p class="typewriter-text">&gt; You can meet new people, and form connections.</p>
+                        <p class="typewriter-text text-white/60">
+                            &gt; Or maybe you're just bored and reading this... Either way, we respect it.
+                        </p>
+                    </div>
+
+                    <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="border border-white/20 p-4 text-center">
+                            <div class="text-2xl font-bold" id="scroll-depth">0%</div>
+                            <div class="text-xs font-mono text-white/60 mt-1">SCROLL_DEPTH</div>
+                        </div>
+                        <div class="border border-white/20 p-4 text-center">
+                            <div class="text-2xl font-bold" id="mouse-moves">0</div>
+                            <div class="text-xs font-mono text-white/60 mt-1">MOUSE_MOVES</div>
+                        </div>
+                        <div class="border border-white/20 p-4 text-center">
+                            <div class="text-2xl font-bold" id="time-on-site">0s</div>
+                            <div class="text-xs font-mono text-white/60 mt-1">TIME_HELD</div>
+                        </div>
+                        <div class="border border-white/20 p-4 text-center">
+                            <div class="text-2xl font-bold">CRITICAL</div>
+                            <div class="text-xs font-mono text-white/60 mt-1">ATTENTION_LVL</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact/Join Section (Simplified) -->
+        <section
+            id="contact"
+            class="min-h-screen px-8 md:px-16 relative border-t border-white/10"
+        >
+            <div class="max-w-4xl mx-auto py-20">
+                <h2 class="text-4xl md:text-6xl font-black mb-4">JOIN THE CLUB</h2>
+                <p class="font-mono text-white/60 mb-12 text-lg">
+                    Want to join the collective? Send us a message.
+                </p>
+
+                <form id="contact-form" class="space-y-6 max-w-2xl">
+                    <div class="relative group">
+                        <input
+                            type="text"
+                            id="name"
+                            required
+                            class="w-full bg-transparent border-2 border-white/30 p-4 font-mono focus:border-white focus:outline-none transition-colors peer placeholder-transparent"
+                            placeholder="Your Name"
+                        />
+                        <label
+                            for="name"
+                            class="absolute left-4 top-4 font-mono text-white/50 transition-all peer-focus:-top-3 peer-focus:left-2 peer-focus:bg-black peer-focus:px-2 peer-focus:text-white peer-not-placeholder-shown:-top-3 peer-not-placeholder-shown:left-2 peer-not-placeholder-shown:bg-black peer-not-placeholder-shown:px-2 peer-not-placeholder-shown:text-white"
+                            >YOUR NAME</label
+                        >
+                    </div>
+
+                    <div class="relative group">
+                        <input
+                            type="email"
+                            id="email"
+                            required
+                            class="w-full bg-transparent border-2 border-white/30 p-4 font-mono focus:border-white focus:outline-none transition-colors peer placeholder-transparent"
+                            placeholder="Your Email"
+                        />
+                        <label
+                            for="email"
+                            class="absolute left-4 top-4 font-mono text-white/50 transition-all peer-focus:-top-3 peer-focus:left-2 peer-focus:bg-black peer-focus:px-2 peer-focus:text-white peer-not-placeholder-shown:-top-3 peer-not-placeholder-shown:left-2 peer-not-placeholder-shown:bg-black peer-not-placeholder-shown:px-2 peer-not-placeholder-shown:text-white"
+                            >YOUR EMAIL</label
+                        >
+                    </div>
+
+                    <div class="relative group">
+                        <textarea
+                            id="message"
+                            rows="5"
+                            required
+                            class="w-full bg-transparent border-2 border-white/30 p-4 font-mono focus:border-white focus:outline-none transition-colors peer placeholder-transparent resize-none"
+                            placeholder="Tell us about yourself and your music..."
+                        ></textarea>
+                        <label
+                            for="message"
+                            class="absolute left-4 top-4 font-mono text-white/50 transition-all peer-focus:-top-3 peer-focus:left-2 peer-focus:bg-black peer-focus:px-2 peer-focus:text-white peer-not-placeholder-shown:-top-3 peer-not-placeholder-shown:left-2 peer-not-placeholder-shown:bg-black peer-not-placeholder-shown:px-2 peer-not-placeholder-shown:text-white"
+                            >YOUR MESSAGE</label
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="group relative px-8 py-4 bg-white text-black font-bold font-display tracking-wider sharp-box hover:bg-transparent hover:text-white border-2 border-white transition-all duration-300 overflow-hidden w-full md:w-auto"
+                    >
+                        <span class="relative z-10">SEND MESSAGE</span>
+                        <div
+                            class="absolute inset-0 bg-white transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 mix-blend-difference"
+                        ></div>
+                    </button>
+
+                    <div id="form-status" class="font-mono text-sm hidden"></div>
+                </form>
+
+                <!-- Decorative Elements -->
+                <div
+                    class="absolute right-10 bottom-20 w-40 h-40 border border-white/10 rounded-full animate-pulse hidden lg:block"
+                ></div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-12 px-8 md:px-16 border-t border-white/10 bg-black">
+            <div
+                class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6"
+            >
+                <div class="font-display font-black text-2xl tracking-tighter">
+                    ZLC<span class="text-white/40">.SYSTEM</span>
+                </div>
+
+                <div id="footer-links" class="flex gap-8 font-mono text-sm">
+                    <!-- Footer links injected by JS -->
+                </div>
+
+                <div class="font-mono text-xs text-white/40 text-center md:text-right">
+                    <div>© 2024 ZERO LISTENERS CLUB</div>
+                    <div class="mt-1">REALITY_VERSION: 1.0.4</div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Data Layer
+        const navigationData = [
+            { id: "hero", label: "ENTRY_POINT", symbol: "◆" },
+            { id: "stats", label: "MISSION", symbol: "▲" },
+            { id: "members", label: "CONNECT", symbol: "■" },
+            { id: "meta", label: "VOID", symbol: "●" },
+            { id: "contact", label: "JOIN", symbol: "✕" },
+        ];
+
+        const missionStatsData = [
+            {
+                label: "GROWING_AUDIENCES",
+                value: 100,
+                max: 100,
+                subtext: "Expanding your reach to new listeners worldwide",
+            },
+            {
+                label: "BUILDING_CONNECTIONS",
+                value: 95,
+                max: 100,
+                subtext: "Connecting you with industry professionals and collaborators",
+            },
+            {
+                label: "SKILL_DEVELOPMENT",
+                value: 98,
+                max: 100,
+                subtext: "Leveling up your production and performance abilities",
+            },
+            {
+                label: "PRODUCTION_KNOWLEDGE",
+                value: 99,
+                max: 100,
+                subtext: "Teaching the technical and creative aspects of music making",
+            },
+        ];
+
+        const socialsData = [
+            {
+                name: "INSTAGRAM",
+                handle: "@zerolistenersclub",
+                url: "https://www.instagram.com/zerolistenersclub/",
+                icon: "fab fa-instagram",
+                color: "hover:text-white",
+            },
+            {
+                name: "SOUNDCLOUD",
+                handle: "@zerolistenersclub-tm",
+                url: "https://soundcloud.com/zerolistenersclub-tm",
+                icon: "fab fa-soundcloud",
+                color: "hover:text-white",
+            },
+            {
+                name: "X / TWITTER",
+                handle: "@ZerolistenersTM",
+                url: "https://x.com/ZerolistenersTM",
+                icon: "fab fa-twitter",
+                color: "hover:text-white",
+            },
+            {
+                name: "DISCORD",
+                handle: "Join Server",
+                url: "https://discord.gg/dRDbCsycUs",
+                icon: "fab fa-discord",
+                color: "hover:text-white",
+            },
+        ];
+
+        const systemMessages = [
+            "I see you scrolling.",
+            "Your cursor movements are... predictable.",
+            "This website knows you're using a " +
+                (navigator.userAgent.includes("Mobile") ? "mobile device" : "desktop") +
+                ".",
+            "You blinked. I saw it.",
+            "The 4th wall is just a suggestion.",
+            "You're taking longer than the average user.",
+            "We appreciate your attention span.",
+            "Behind you. (Just kidding. Or am I?)",
+            "Loading existential dread...",
+            "You are visitor #" + Math.floor(Math.random() * 9999) + " today. (Lie.)",
+        ];
+
+        // Render Functions
+        function renderNavigation() {
+            const container = document.getElementById("nav-container");
+            container.innerHTML = navigationData
+                .map(
+                    (item) => `
+                <a href="#${item.id}" 
+                   class="nav-item group relative py-2 flex items-center justify-center hover:justify-start transition-all duration-300"
+                   data-section="${item.id}">
+                    <span class="nav-selector text-white font-bold text-xl">›</span>
+                    <div class="flex flex-col items-center md:items-start gap-1">
+                        <span class="text-2xl md:text-3xl font-bold opacity-50 group-hover:opacity-100 transition-opacity">${item.symbol}</span>
+                        <span class="font-mono text-[10px] tracking-wider opacity-0 group-hover:opacity-100 transition-opacity hidden md:block">${item.label}</span>
+                    </div>
+                </a>
+            `
+                )
+                .join("");
+        }
+
+        function renderMissionStats() {
+            const container = document.getElementById("stats-container");
+            container.innerHTML = missionStatsData
+                .map(
+                    (stat, index) => `
+                <div class="liquid-glass sharp-box p-6 relative group hover:bg-white/10 transition-all duration-500">
+                    <div class="flex justify-between items-end mb-2">
+                        <h3 class="font-display font-bold text-xl tracking-tight">${stat.label}</h3>
+                        <span class="font-mono text-2xl font-bold">${stat.value}%</span>
+                    </div>
+                    <div class="stat-bar mb-3 bg-white/10">
+                        <div class="stat-fill" style="width: ${(stat.value / stat.max) * 100}%"></div>
+                    </div>
+                    <p class="font-mono text-xs text-white/60">${stat.subtext}</p>
+                    <div class="absolute top-2 right-2 text-xs font-mono text-white/30">0${index + 1}</div>
+                </div>
+            `
+                )
+                .join("");
+        }
+
+        function renderSocials() {
+            const container = document.getElementById("socials-grid");
+            container.innerHTML = socialsData
+                .map(
+                    (social, index) => `
+                <a href="${social.url}" target="_blank" rel="noopener noreferrer"
+                   class="social-btn liquid-glass sharp-box p-6 flex flex-col items-center justify-center text-center group relative overflow-hidden h-48 md:h-64">
+                    
+                    <!-- Background Number -->
+                    <div class="absolute -right-4 -bottom-4 text-8xl font-black text-white/5 font-display select-none">
+                        ${String(index + 1).padStart(2, "0")}
+                    </div>
+                    
+                    <!-- Icon -->
+                    <div class="social-icon text-5xl md:text-6xl mb-4 transition-transform duration-300 ${social.color}">
+                        <i class="${social.icon}"></i>
+                    </div>
+                    
+                    <!-- Text -->
+                    <div class="relative z-10">
+                        <h3 class="font-display font-bold text-lg tracking-wider mb-1">${social.name}</h3>
+                        <p class="font-mono text-xs text-white/60">${social.handle}</p>
+                    </div>
+                    
+                    <!-- Hover Indicator -->
+                    <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-12 h-1 bg-white/0 group-hover:bg-white/100 transition-all duration-300"></div>
+                    
+                    <!-- Corner Accent -->
+                    <div class="absolute top-0 right-0 w-0 h-0 border-t-[40px] border-t-white/20 border-l-[40px] border-l-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                </a>
+            `
+                )
+                .join("");
+        }
+
+        function renderFooter() {
+            const container = document.getElementById("footer-links");
+            container.innerHTML = footerLinksData
+                .map(
+                    (link) => `
+                <a href="${link.href}" class="hover:text-white text-white/60 transition-colors hover:underline decoration-2 underline-offset-4">
+                    ${link.label}
+                </a>
+            `
+                )
+                .join("");
+        }
+
+        function showSystemMessage(text) {
+            const container = document.getElementById("system-alerts");
+            const alert = document.createElement("div");
+            alert.className = "system-alert liquid-glass p-4 max-w-xs pointer-events-auto";
+            alert.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-2 h-2 bg-white diamond mt-1 animate-pulse"></div>
+                    <div>
+                        <div class="font-mono text-xs font-bold mb-1">SYSTEM_NOTICE</div>
+                        <div class="font-mono text-sm">${text}</div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(alert);
+
+            setTimeout(() => alert.classList.add("show"), 100);
+            setTimeout(() => {
+                alert.classList.remove("show");
+                setTimeout(() => alert.remove(), 500);
+            }, 4000);
+        }
+
+        // Interactive Features
+        let mouseMoves = 0;
+        let startTime = Date.now();
+        let timeSpent = 0;
+
+        function updateMetrics() {
+            const scrollPercent = Math.round(
+                (window.scrollY /
+                    (document.documentElement.scrollHeight - window.innerHeight)) *
+                    100
+            );
+            document.getElementById("scroll-depth").textContent = scrollPercent + "%";
+            document.getElementById("mouse-moves").textContent = mouseMoves;
+
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById("time-on-site").textContent = elapsed + "s";
+            document.getElementById("time-spent").textContent = elapsed;
+
+            timeSpent = elapsed;
+        }
+
+        // Custom Cursor
+        const cursor = document.getElementById("cursor");
+        document.addEventListener("mousemove", (e) => {
+            cursor.style.left = e.clientX - 10 + "px";
+            cursor.style.top = e.clientY - 10 + "px";
+
+            // Update coordinates display
+            const coords = document.getElementById("coordinates");
+            if (coords) {
+                coords.textContent = `X: ${String(e.clientX).padStart(3, "0")} Y: ${String(
+                    e.clientY
+                ).padStart(3, "0")}`;
+            }
+
+            mouseMoves++;
+            if (mouseMoves % 100 === 0) updateMetrics();
+        });
+
+        // Hover effects for cursor
+        document.querySelectorAll("a, button, .liquid-glass").forEach((el) => {
+            el.addEventListener("mouseenter", () => cursor.classList.add("hovered"));
+            el.addEventListener("mouseleave", () => cursor.classList.remove("hovered"));
+        });
+
+        // Remove default smooth scroll to implement fade scroll transitions (We'll add custom fade logic)
+        // But First, render nav, socials, footer, mission stats etc
+        document.addEventListener("DOMContentLoaded", () => {
+            renderNavigation();
+            renderMissionStats();
+            renderSocials();
+            renderFooter();
+
+            // Initial metrics update
+            setInterval(updateMetrics, 1000);
+
+            // Welcome message
+            setTimeout(() => {
+                showSystemMessage("USER DETECTED. WELCOME TO THE SIMULATION.");
+            }, 1000);
+
+            // Random periodic messages
+            setInterval(() => {
+                if (Math.random() > 0.8 && document.visibilityState === "visible") {
+                    const msg =
+                        systemMessages[Math.floor(Math.random() * systemMessages.length)];
+                    showSystemMessage(msg);
+                }
+            }, 15000);
+        });
+
+        // Scroll Observer for 4th Wall Messages
+        let lastMessageTime = 0;
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: "0px",
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            const now = Date.now();
+            if (now - lastMessageTime < 3000) return;
+
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    if (Math.random() > 0.7) {
+                        const msg =
+                            systemMessages[Math.floor(Math.random() * systemMessages.length)];
+                        showSystemMessage(msg);
+                        lastMessageTime = now;
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections for 4th wall messages & fade-in
+        document.querySelectorAll("section").forEach((section) => {
+            observer.observe(section);
+        });
+
+        // Typewriter effect for meta section
+        function typewriterEffect() {
+            const texts = document.querySelectorAll(".typewriter-text");
+            texts.forEach((text, index) => {
+                const content = text.textContent;
+                text.textContent = "";
+                text.style.opacity = "1";
+
+                setTimeout(() => {
+                    let i = 0;
+                    const interval = setInterval(() => {
+                        if (i < content.length) {
+                            text.textContent += content.charAt(i);
+                            i++;
+                        } else {
+                            clearInterval(interval);
+                        }
+                    }, 50);
+                }, index * 1000);
+            });
+        }
+
+        // Trigger typewriter when meta section is visible
+        const metaObserver = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        typewriterEffect();
+                        metaObserver.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.5 }
+        );
+
+        const metaSection = document.getElementById("meta");
+        if (metaSection) metaObserver.observe(metaSection);
+
+        // Form Handling
+        document.getElementById("contact-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const status = document.getElementById("form-status");
+            const btn = e.target.querySelector("button");
+            const originalText = btn.innerHTML;
+
+            btn.innerHTML = '<span class="relative z-10">SENDING...</span>';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                status.innerHTML = `
+                    <div class="text-white border border-white p-4 mt-4 sharp-box">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div class="w-2 h-2 bg-white diamond"></div>
+                            <span class="font-bold">MESSAGE RECEIVED</span>
+                        </div>
+                        <p>Thanks for reaching out. We'll get back to you soon.</p>
+                    </div>
+                `;
+                status.classList.remove("hidden");
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                e.target.reset();
+
+                showSystemMessage("Transmission received. Welcome to the club.");
+            }, 2000);
+        });
+
+        // ----- NEW ENHANCEMENTS ------
+
+        // Fade in Sections on scroll with IntersectionObserver for animation (already observe sections for messages)
+        // Re-adding for fade in/out on scroll (using different observer)
+        const fadeObserver = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                    } else {
+                        entry.target.classList.remove("visible");
+                    }
+                });
+            },
+            { threshold: 0.3 }
+        );
+        document.querySelectorAll("section").forEach((section) => {
+            fadeObserver.observe(section);
+        });
+
+        // Enhance nav link click for fade transition + smooth scroll
+        // Override previous smooth scroll click handlers to add fade out then scroll
+        function navFadeScrollBehavior() {
+            document.querySelectorAll('nav a[href^="#"]').forEach((anchor) => {
+                anchor.addEventListener("click", function (e) {
+                    e.preventDefault();
+
+                    const targetID = this.getAttribute("href").substring(1);
+                    const target = document.getElementById(targetID);
+
+                    if (!target) return;
+
+                    // Fade out all visible sections
+                    const visibleSections = document.querySelectorAll("section.visible");
+                    visibleSections.forEach((s) => s.classList.remove("visible"));
+
+                    // After fade out (~300ms), scroll smoothly and fade in target section
+                    setTimeout(() => {
+                        target.scrollIntoView({ behavior: "smooth", block: "start" });
+                        // Small delay to allow scroll to start
+                        setTimeout(() => {
+                            target.classList.add("visible");
+                        }, 300);
+                    }, 300);
+
+                    showSystemMessage("Navigating to: " + targetID.toUpperCase());
+                });
+            });
+        }
+
+        navFadeScrollBehavior();
+
+        // Mouse Parallax effect for hero's geometric shapes
+        const hero = document.getElementById("hero");
+
+        document.addEventListener("mousemove", (e) => {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+
+            const moveX = (e.clientX - centerX) / centerX; // between -1 and 1
+            const moveY = (e.clientY - centerY) / centerY; // between -1 and 1
+
+            // Parallax elements within hero - adjust position based on mouse pos
+            const floats = hero.querySelectorAll(".animate-float");
+
+            floats.forEach((el, index) => {
+                const speed = (index + 1) * 10; // different speed for layers
+                el.style.transform = `translate3d(${moveX * speed}px, ${moveY * speed}px, 0) rotate(45deg)`;
+            });
+
+            // Also parallax the diamond pulse
+            const pulse = hero.querySelector(".animate-pulse-fast");
+            if (pulse) {
+                pulse.style.transform = `translate3d(${moveX * 15}px, ${moveY * 15}px, 0)`;
+            }
+        });
+        // ----------------------------
+
+        // Visibility change (tab switching)
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+                showSystemMessage("Welcome back. We waited for you.");
+            } else {
+                console.log(
+                    "%cWhere are you going?",
+                    "color: white; background: black; font-size: 20px; padding: 10px;"
+                );
+                console.log(
+                    "%cThe website knows you're not looking.",
+                    "color: black; background: white; font-size: 14px;"
+                );
+            }
+        });
+
+        // Easter egg: Konami code
+        let konamiCode = [
+            "ArrowUp",
+            "ArrowUp",
+            "ArrowDown",
+            "ArrowDown",
+            "ArrowLeft",
+            "ArrowRight",
+            "ArrowLeft",
+            "ArrowRight",
+            "b",
+            "a",
+        ];
+        let konamiIndex = 0;
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === konamiCode[konamiIndex]) {
+                konamiIndex++;
+                if (konamiIndex === konamiCode.length) {
+                    showSystemMessage("CHEAT CODE ACTIVATED. GOD MODE ENGAGED.");
+                    setTimeout(() => {
+                        document.body.style.filter = "none";
+                    }, 3000);
+                    konamiIndex = 0;
+                }
+            } else {
+                konamiIndex = 0;
+            }
+        });
+    </script>
+</body>
+</html>
